@@ -48,7 +48,7 @@ for ag, lab, col, mk, ls in (("v2", "version 2 policy, seed 1", BLUE, "o", "-"),
     if None not in y: ax.plot(xs, y, ls=ls, marker=mk, color=col, lw=2, ms=7, mec="white", mew=1.3, label=lab, clip_on=False, zorder=3)
 for x, d in zip(xs, ds): ax.text(x, 100 * next(r["success"] for r in levels if r["agent"] == "v2" and r["d"] == d) + 4.5, "%.0f%%" % (100 * next(r["success"] for r in levels if r["agent"] == "v2" and r["d"] == d)), ha="center")
 txt = {0.0: "10 boxes\n4.5–6.5 m", 0.5: "8 boxes\n7.3–9.3 m"}
-ax.set_xticks(list(xs), ["%.0f°/s\n%s" % (next(r["sweep_deg_s"] for r in levels if r["d"] == d), txt.get(d, "6 boxes\n10–12 m")) for d in ds])
+ax.set_xticks(list(xs), ["%g°/s\n%s" % (round(next(r["sweep_deg_s"] for r in levels if r["d"] == d), 1), txt.get(d, "6 boxes\n10–12 m")) for d in ds])
 ax.get_xticklabels()[ds.index(1.0)].set(color=INK, fontweight="bold")
 ax.set_ylim(0, 100); ax.set_yticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)]); style(ax); ax.legend(frameon=False, loc="upper right", fontsize=10, bbox_to_anchor=(1.0, 1.02))
 ax.set_title("Success with small boxes and the whole body visible, 1,024 episodes per point (bold: full task)", loc="left", fontsize=12, pad=12)

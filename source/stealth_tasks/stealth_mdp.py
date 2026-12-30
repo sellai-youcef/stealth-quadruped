@@ -348,6 +348,17 @@ def box_contact(env):
     return (d < 0.17).float()
 
 
+def sideways(env, soon: float = 1.5):
+    """0 when the nose or tail points at the viewer, 1 when the robot stands side-on. Only while the cone is on the robot or
+    arrives within `soon` seconds. Side-on it needs a shadow twice as wide."""
+    s = _term(env)
+    p, pts = s.pos(), s.body()
+    bearing = torch.atan2(pts[..., 1], pts[..., 0])
+    inside = (g.wrap(bearing - s.gaze[:, None]).abs() < g.HALF_FOV).any(-1)
+    t = g.time_to_change(bearing, s.gaze[:, None], s.direction[:, None], s.speed[:, None]).amin(-1)
+    return torch.sin(s.yaw() - torch.atan2(p[:, 1], p[:, 0])).square() * (inside | (t < soon))
+
+
 # -- terminations -----------------------------------------------------------------------------------------------------
 def seen(env):
     return _term(env).seen

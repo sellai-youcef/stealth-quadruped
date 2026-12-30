@@ -32,6 +32,6 @@ with launch_simulation(cfg, a):
                 obs, _, dones, _ = env.step(pi(obs))
                 end = live & dones.bool(); win |= end & u.termination_manager.get_term("success"); live &= ~end
                 if not live.any(): break
-        res.append(dict(iteration=int(re.search(r"model_(\d+)", c).group(1)), run=c.split("/")[-2].split("_")[-1], success=win.float().mean().item()))
+        res.append(dict(iteration=int(re.search(r"model_(\d+)", c).group(1)), run=c.split("/")[-2].split("_", 2)[2], success=win.float().mean().item()))
         print("RESULT", res[-1], flush=True); json.dump(res, open(a.out, "w"), indent=0)
     os.remove(tmp); env.close()

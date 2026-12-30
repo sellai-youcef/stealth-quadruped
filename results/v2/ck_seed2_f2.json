@@ -1,0 +1,47 @@
+[
+{
+"iteration": 50,
+"run": "f2_seed2",
+"success": 0.595703125
+},
+{
+"iteration": 150,
+"run": "f2_seed2",
+"success": 0.634765625
+},
+{
+"iteration": 250,
+"run": "f2_seed2",
+"success": 0.6484375
+},
+{
+"iteration": 350,
+"run": "f2_seed2",
+"success": 0.65234375
+},
+{
+"iteration": 450,
+"run": "f2_seed2",
+"success": 0.68359375
+},
+{
+"iteration": 550,
+"run": "f2_seed2",
+"success": 0.6796875
+},
+{
+"iteration": 650,
+"run": "f2_seed2",
+"success": 0.685546875
+},
+{
+"iteration": 750,
+"run": "f2_seed2",
+"success": 0.716796875
+},
+{
+"iteration": 899,
+"run": "f2_seed2",
+"success": 0.724609375
+}
+]

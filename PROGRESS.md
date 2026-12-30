@@ -117,4 +117,19 @@ Most of the drop comes from the whole-body rule.
 
 **What went wrong in the failures** (iteration 700): two thirds of the "seen" episodes ended in the first 5 seconds. In 80% of all starts a fully hidden pose was less than 0.7 m away, but the robot still failed early in 20% of those. So time was not the problem. It ran for a box instead of stepping into a shadow close by and turning its nose or tail to the viewer.
 
-**Attempt 2, run `f2`: show it where it can hide.** New inputs: for every box the nearest point in its shadow and how much room it leaves, the nearest one that fits, and the angle of the body to the viewer. In a test, 24,576 of 24,576 such points really hide the robot. Continued from `f1` at iteration 700, noise back up to at least 0.22. `f1` kept running as a comparison and was stopped at iteration 950: 77.1% after 250 more iterations, `f2` 80.0% after 200. The lead is small (about one standard error of each test is 1.3 points), but `f2` was better at both levels tested.
+**Attempt 2, run `f2`: show it where it can hide.** New inputs: for every box the nearest point in its shadow and how much room it leaves, the nearest one that fits, and the angle of the body to the viewer. In a test, 24,576 of 24,576 such points really hide the robot. Continued from `f1` at iteration 700, noise back up to at least 0.22. `f1` kept running as a comparison and was stopped at iteration 950.
+
+| | Success (1,024 episodes, seed 123) | Body turned away from the viewer line while hiding | Seen in the first 6 s |
+|---|---|---|---|
+| `f1` at 700 | 69.9% | 38° | 21% |
+| `f1` at 950, without the new inputs | 78.3% | 20° | 15% |
+| `f2` at 250, with the new inputs | 81.6% | 19° | 13% |
+| `f2` at 899, end | 86.5% | 14° | 9% |
+
+The new inputs helped little: about 3 points, with a standard error of about 1.8 points for the difference. Most of the gain came from training longer. The body also lines up with the viewer line without them. `f2` was continued because it was slightly better at both levels tested.
+
+**No third attempt.** The full task works, and the success was still rising slowly at the end, so more iterations would probably help more than another change. The time went to a second seed instead.
+
+**Second seed, runs `f1_seed2` and `f2_seed2`:** the same two stages with the same settings (`SEED=2 bash scripts/train_all.sh f1`, then `f2`). Both seeds start from the same version 1 policy and use the same walking policy, so this does not show how much those two vary.
+
+**Mistake on the way:** four simulators next to a training were too many for the 12 GB of GPU memory. All output of that batch was thrown away and made again, one at a time. The training next to it had no errors in its log and kept its normal speed.

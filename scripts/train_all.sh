@@ -1,7 +1,7 @@
 #!/bin/bash
 # The training stages behind the released policies, with the settings each one used. About 3.5 hours on an RTX 5070.
 # Usage: source env.sh; bash scripts/train_all.sh walk | s1 | s2 | s3      ENVS=4096 by default
-# Version 2 (about 2 more hours, starts from the version 1 policy): bash scripts/train_all.sh f1 | f2      SEED=1 by default
+# Version 2 (about 3 more hours, starts from the version 1 policy): bash scripts/train_all.sh f1 | f2 | f3      SEED=1 by default
 set -e
 T="$PY scripts/train.py --rl_library rsl_rl --num_envs ${ENVS:-4096}"
 SEED=${SEED:-1}; TAG=$([ $SEED = 1 ] || echo "_seed$SEED")
@@ -26,5 +26,9 @@ case $1 in
   f2) $PY scripts/widen_policy.py "$(ls -d logs/rsl_rl/stealth_go2_v2/*_f1$TAG | tail -1)/model_700.pt" logs/f2_start_$SEED.pt 0.22
       $T --task Stealth-Go2-V2 --seed $SEED --run_name f2$TAG --max_iterations ${ITERS:-900} --checkpoint $SQ/logs/f2_start_$SEED.pt \
         env.commands.stealth.init_difficulty=1.9 ;;
-  *) echo "stage: walk, s1, s2, s3, f1 or f2"; exit 1 ;;
+  f3) # small penalty for standing side-on to the viewer. SIDEWAYS=0.0 repeats the comparison run without it
+      $PY scripts/widen_policy.py "$(ls -d logs/rsl_rl/stealth_go2_v2/*_f2$TAG | tail -1)/model_899.pt" logs/f3_start_$SEED.pt 0.22
+      $T --task Stealth-Go2-V2 --seed $SEED --run_name ${NAME:-f3}$TAG --max_iterations ${ITERS:-600} --checkpoint $SQ/logs/f3_start_$SEED.pt \
+        env.commands.stealth.init_difficulty=1.9 env.rewards.sideways.weight=${SIDEWAYS:--0.3} ;;
+  *) echo "stage: walk, s1, s2, s3, f1, f2 or f3"; exit 1 ;;
 esac
