@@ -227,6 +227,21 @@ def solvable(lay, v=1.0, cell=0.25, t_max=60.0, body=0.2, whole_body=False):
     return done
 
 
+def nearest_shadow(pos, centers, halfs, behind=0.5, half_width=0.20):
+    """For each box, the point on the middle line of its shadow that is nearest to pos (N,2), at least `behind` metres behind the
+    box. Returns the points (N,B,2) and the free space left on each side of a robot that faces the viewer there."""
+    corner = torch.tensor([[1, 1], [1, -1], [-1, 1], [-1, -1]], device=pos.device, dtype=pos.dtype)
+    mid = torch.atan2(centers[..., 1], centers[..., 0])
+    cs = centers[:, :, None] + halfs[:, :, None] * corner
+    ang = wrap(torch.atan2(cs[..., 1], cs[..., 0]) - mid[..., None])
+    hi, lo = ang.amax(-1), ang.amin(-1)
+    mid = mid + (hi + lo) / 2
+    u = torch.stack([torch.cos(mid), torch.sin(mid)], -1)
+    edge = (cs * u[:, :, None]).sum(-1).amax(-1)                            # far side of the box along the line
+    along = torch.maximum((pos[:, None] * u).sum(-1), edge + behind)
+    return u * along[..., None], along * torch.sin((hi - lo) / 2) - half_width
+
+
 def rect_distance_points(p, centers, halfs, active):
     """rect_distance for several points per env: p (N,K,2) -> (N,K)."""
     q = ((p[:, :, None, :] - centers[:, None]).abs() - halfs[:, None]).clamp(min=0).norm(dim=-1)

@@ -296,6 +296,29 @@ def whole_body_obs(env):
     return torch.cat([general, feats.flatten(1)], -1)
 
 
+def hiding_obs(env):
+    """More version 2 inputs, again appended at the end: where the nearest hiding pose is. 5 general values + 3 per box.
+    A shadow reaches far behind its box, so the nearest place to hide is often not next to the box."""
+    s = _term(env)
+    p, yaw = s.pos(), s.yaw()
+    c, sn = torch.cos(yaw)[:, None], torch.sin(yaw)[:, None]
+    spot, room = g.nearest_shadow(p, s.centers, s.halfs)
+    v = spot - p[:, None]
+    far = v.norm(dim=-1)
+    v = torch.stack([c * v[..., 0] + sn * v[..., 1], -sn * v[..., 0] + c * v[..., 1]], -1) / 6
+    a = s.active.float()
+    # the nearest shadow that is wide enough and not inside another box
+    good = s.active & (room > 0.04) & (g.rect_distance_points(spot, s.centers, s.halfs, s.active) > 0.25)
+    best = far.masked_fill(~good, 1e3).argmin(1)
+    best_v = v[torch.arange(len(p), device=p.device), best] * good.any(1, keepdim=True)
+    turn = 2 * (yaw - torch.atan2(p[:, 1], p[:, 0]))                       # nose or tail towards the viewer: cos = 1
+    general = torch.cat([best_v, torch.stack([(g.VIEW_RANGE + 0.45 - p.norm(dim=-1)) / 6, torch.cos(turn), torch.sin(turn)], -1)], -1)
+    feats = torch.cat([v * a[..., None], (room.clamp(-1, 1) * a)[..., None]], -1)
+    order = (s.centers - p[:, None]).norm(dim=-1).masked_fill(~s.active, 1e3).argsort(1)
+    feats = feats.gather(1, order[..., None].expand_as(feats))
+    return torch.cat([general, feats.flatten(1)], -1)
+
+
 # -- rewards (all "per event" terms are divided by step_dt because the reward manager multiplies by it) ------------------
 def progress(env):
     """Metres gained towards the viewer in this step, only while unseen."""

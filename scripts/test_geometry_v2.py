@@ -36,3 +36,12 @@ for v in (1.0, 0.8):
             r.append("%5.1f%%" % (100 * g.solvable(L, v, cell=0.2, whole_body=wb).float().mean()))
         print("%.1f m/s, %s boxes, %s: solvable at d 0/0.5/1/1.5/2:" % (v, "v2" if b else "v1", "whole body" if wb else "centre only"), " ".join(r), flush=True)
 print("planner time %.0f s" % (time.time() - t0))
+# 4. nearest_shadow: a robot that faces the viewer on such a point must be hidden whenever the function says that it fits
+L = g.sample_layout(torch.ones(N, device=dev), b=one); c, h, a = L["centers"], L["halfs"], L["active"]
+p = torch.stack([11 * torch.rand(N, device=dev) + 1.5, 9 * torch.rand(N, device=dev) - 4.5], -1); spot, room = g.nearest_shadow(p, c, h)
+bad = tot = 0
+for k in range(g.MAX_BOXES):
+    q = spot[:, k]; use = a[:, k] & (room[:, k] > 0.02)
+    hid = g.blocked_points(g.body_points(q, torch.atan2(-q[:, 1], -q[:, 0]), g.standing_points(dev)), c, h, a).all(1)
+    tot += use.sum().item(); bad += (use & ~hid).sum().item()
+print("shadow points: %d that should hide the robot, %d do not; wide enough for %.0f%% of boxes" % (tot, bad, 100 * tot / a.sum()))

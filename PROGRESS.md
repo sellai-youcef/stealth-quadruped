@@ -103,3 +103,18 @@ Full task, 1,024 episodes, seed 123:
 | any part is visible | version 2 | 4.1% |
 
 Most of the drop comes from the whole-body rule.
+
+## Training
+
+**Attempt 1, run `f1`: fine-tuning from the version 1 policy.** Started at level 0.5 with a little more exploration (noise at least 0.25). It did not stall, so training from scratch was not needed:
+
+| Iteration | Level reached | Full version 2 task (1,024 episodes, seed 123) |
+|---|---|---|
+| 0 | 0.5 | 4.1% |
+| 450 | 1.80 | 62.0% |
+| 700 | 2.00 | 69.7% |
+| 950 | 2.13 | 77.1% |
+
+**What went wrong in the failures** (iteration 700): two thirds of the "seen" episodes ended in the first 5 seconds. In 80% of all starts a fully hidden pose was less than 0.7 m away, but the robot still failed early in 20% of those. So time was not the problem. It ran for a box instead of stepping into a shadow close by and turning its nose or tail to the viewer.
+
+**Attempt 2, run `f2`: show it where it can hide.** New inputs: for every box the nearest point in its shadow and how much room it leaves, the nearest one that fits, and the angle of the body to the viewer. In a test, 24,576 of 24,576 such points really hide the robot. Continued from `f1` at iteration 700, noise back up to at least 0.22. `f1` kept running as a comparison and was stopped at iteration 950: 77.1% after 250 more iterations, `f2` 80.0% after 200. The lead is small (about one standard error of each test is 1.3 points), but `f2` was better at both levels tested.
