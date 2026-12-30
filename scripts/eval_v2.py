@@ -81,7 +81,7 @@ with launch_simulation(cfg, a):
         for i, d in enumerate(a.d):
             q = slice(i * a.num, (i + 1) * a.num); ok = out["success"][q]; sp, _, _ = g.difficulty_params(torch.tensor(d))
             m = {k: out[k][q].float().mean().item() for k in names}
-            m.update(agent=name, d=d, boxes=a.boxes, rule=a.rule, seed=a.seed, episodes=a.num, unfinished=int(live[q].sum()), sweep_deg_s=math.degrees(sp),
+            m.update(agent=name, d=d, layouts="%.3f %.3f %.3f" % sig, boxes=a.boxes, rule=a.rule, seed=a.seed, episodes=a.num, unfinished=int(live[q].sum()), sweep_deg_s=math.degrees(sp),
                      mean_start=start[q].mean().item(), closest_mean=closest[q].mean().item(), closest_median=closest[q].median().item(),
                      duration_success=dur[q][ok].mean().item() if ok.any() else None, dense_leak_in_success=leak[q][ok].float().mean().item() if ok.any() else None,
                      cover_seconds_in_success=hidden_t[q][ok].mean().item() if ok.any() else None)
