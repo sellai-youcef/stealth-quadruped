@@ -10,3 +10,4 @@ results/*
 !results/walk_v2*.json
 !results/walk_published_noise.json
 checkpoints/walk_v2.pt
+imgui.ini
