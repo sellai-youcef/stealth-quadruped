@@ -21,13 +21,14 @@ LOW_LEVEL = WalkEnvCfg()
 WALK_POLICY = os.environ.get("WALK_POLICY", os.path.join(os.path.dirname(__file__), "..", "..", "checkpoints", "walk_policy.pt"))
 
 
-def _boxes():
-    objs = {}
+def boxes_cfg(b=0.0):
+    """The solid boxes: version 1 size (b = 0), version 2 size (b = 1) or in between."""
+    objs, k = {}, g.box_scale(b)
     for i, (sx, sy) in enumerate(g.BOX_SIZES):
         objs[f"box_{i}"] = RigidObjectCfg(
             prim_path=f"{{ENV_REGEX_NS}}/Box_{i}",
             spawn=sim_utils.CuboidCfg(
-                size=(sx, sy, g.BOX_HEIGHT),
+                size=(k * sx, k * sy, g.BOX_HEIGHT),
                 rigid_props=[sim_utils.UsdPhysicsRigidBodyCfg(kinematic_enabled=True), PhysxRigidBodyCfg(disable_gravity=True)],
                 mass_props=sim_utils.MassCfg(mass=100.0),
                 collision_props=sim_utils.UsdPhysicsCollisionCfg(),
@@ -101,5 +102,20 @@ class StealthEnvCfg(ManagerBasedRLEnvCfg):
         self.episode_length_s = 60.0
         self.scene.num_envs = 4096
         self.scene.env_spacing = 16.0
-        self.scene.boxes = _boxes()
+        self.scene.boxes = boxes_cfg()
         self.scene.contact_forces = None                   # not needed: outcomes come from poses
+
+
+@configclass
+class StealthV2EnvCfg(StealthEnvCfg):
+    """Version 2: smaller boxes farther apart, and the whole outline of the robot must stay hidden."""
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.commands.stealth.whole_body = True
+        self.commands.stealth.levels = True
+        self.observations.policy.body = ObsTerm(func=mdp.whole_body_obs)
+        self.curriculum.difficulty.params = {"max_d": 3.0}
+        # Solid boxes have the final small size from the start: their size cannot change during a run. While the curriculum still
+        # uses larger ones, the outer part of a box blocks the view and gives the contact penalty, but is not solid.
+        self.scene.boxes = boxes_cfg(1.0)

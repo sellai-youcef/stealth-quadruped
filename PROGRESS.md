@@ -1,6 +1,6 @@
 # Work log
 
-29 to 30 December 2026. Status: all steps done.
+Version 2 is at the [end of this file](#version-2). Version 1 was made on 29 and 30 December 2026.
 
 ## Decisions
 
@@ -55,7 +55,7 @@ Run `s1`, from scratch, 1,050 iterations, about 27,700 steps/s. The curriculum p
 
 Hardest level with at least 70% success: difficulty 1.70 (51°/s), 73.9%. At 1.85 it is 67.2%. The curriculum counts all levels it passed once at 70%, with recent-episode samples, so it can end slightly above what a fixed test confirms.
 
-Final test: 1,024 episodes per level, seed 1001, same layouts for the policy and both baselines, one episode per robot (`results/final_*.json`). At 1.0 the policy is seen in 5.5% of episodes, falls in 2.1% and leaves the arena in 0.2%.
+Final test: 1,024 episodes per level, seed 1001, same layouts for the policy and both baselines, one episode per robot (`results/v1/final_*.json`). At 1.0 the policy is seen in 5.5% of episodes, falls in 2.1% and leaves the arena in 0.2%.
 
 ## Known limits
 
@@ -68,3 +68,38 @@ Final test: 1,024 episodes per level, seed 1001, same layouts for the policy and
 - **Harder hiding:** smaller boxes, placed farther apart.
 - **Any visible part counts as seen,** not only the centre of the body.
 - **A fairer baseline:** one that walks around the boxes instead of pushing against them.
+
+
+# Version 2
+
+Started 30 December 2026, on the branch `v2`. The complete request was received.
+
+## Decisions
+
+1. **Version 1 stays as it was.** Its task (`Stealth-Go2`), policy and test script are unchanged, and the old test still gives exactly 91.9% (seed 123). Its videos, chart and numbers moved to `results/v1/`. New results go to `results/v2/`.
+2. **Boxes: every side is 0.67 times as long,** so the footprint is 45% of version 1 (0.52 instead of 1.15 m² on average). The smallest gap between two boxes is 1.2 m instead of 0.6 m. The arena, the number of boxes (10 to 6) and their height (0.9 m, the robot stands about 0.4 m tall) stay the same.
+3. **Whole body: 17 points are checked** 50 times per second: the centre, nose, tail, both sides and four corners of a 0.70 x 0.36 m rectangle, and the real positions of the four knees and four feet. My first draft had only the rectangle. A measurement showed that knees and feet stick out of it by up to 0.1 m while walking, so they were added.
+4. **The box size used by the solid boxes cannot change during a run.** While the curriculum still uses larger boxes, the solid part already has the final size, and the outer part only blocks the view and gives the contact penalty. All tests use solid boxes of the right size.
+5. **New inputs are added after the old ones:** how far the cone is from the nearest body point, the time until it arrives and until it has passed, which points are hidden, and how far the body sticks out on each side of every box shadow. Their weights start at zero, so training starts from exactly the version 1 policy.
+6. **Curriculum: one level from 0 to 3.** 0 to 1 is the version 1 task from easy to full, 1 to 2 shrinks and spreads the boxes, 2 to 3 speeds up the sweep from 30 to 60°/s. Same rule as before: up at 70% success, down below 35%.
+7. **Rewards are the same as in version 1.**
+8. **New baseline "steer":** walks to the viewer around the boxes and ignores the cone. Of 72 directions it takes the one closest to the direct line that stays 0.38 m clear of boxes for the next 2.2 m.
+
+## Checks
+
+- Line of sight for all points: 36,864 rays, 8 disagreements with brute force. All 8 only clip the outer 5 mm of a box corner, which the brute-force samples can step over.
+- Layouts: always 6 to 10 boxes, never closer than 1.20 m.
+- Solvable with small boxes and the whole body hidden, for a planner moving at 1 m/s that always faces the viewer: 100% of 256 layouts at difficulty 0, 0.5 and 1.0, 99.6% at 1.5, 66.4% at 2.0. At 0.8 m/s: 78.9% at 1.5, 23.4% at 2.0.
+- Baselines with the viewer switched off (small boxes, 1,024 episodes): "steer" arrives in 99.6%, walking straight in 52.9%. So "steer" fails only because it is seen.
+
+## Version 1 policy under the new rules, before any new training
+
+Full task, 1,024 episodes, seed 123:
+
+| Seen when | Boxes | Success |
+|---|---|---|
+| the centre is visible | version 1 | 91.9% |
+| any part is visible | version 1 | 13.5% |
+| any part is visible | version 2 | 4.1% |
+
+Most of the drop comes from the whole-body rule.

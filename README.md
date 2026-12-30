@@ -1,10 +1,10 @@
 # Stealth quadruped
 
-![The robot moves from box to box and reaches the viewer unseen](media/stealth.gif)
+![The robot moves from box to box and reaches the viewer unseen](results/v1/stealth.gif)
 
 A simulated Unitree Go2 learns to sneak up on a viewer in Isaac Lab, using boxes as cover. The viewer (black dot) stands still and sweeps a 90° cone back and forth. Yellow is what it can see. The episode fails as soon as it sees the robot. It succeeds when the robot gets within 1 m (green circle).
 
-The boxes, the start position and the sweep are random in every episode. Full videos: [reaching the viewer](media/stealth.mp4), [walking straight and getting caught](media/caught.mp4).
+The boxes, the start position and the sweep are random in every episode. Full videos: [reaching the viewer](results/v1/stealth.mp4), [walking straight and getting caught](results/v1/caught.mp4).
 
 ## Results
 
@@ -20,7 +20,7 @@ The boxes, the start position and the sweep are random in every episode. Full vi
 
 51°/s is the hardest level tested where at least 70% of episodes succeed.
 
-![Success rate against training iteration](media/success_vs_iteration.png)
+![Success rate against training iteration](results/v1/success_vs_iteration.png)
 
 **Limits**
 
@@ -68,7 +68,7 @@ $PY scripts/eval_stealth.py --agent straight --d 1.0
 
 # film an episode: list good ones, then pick one
 $PY scripts/make_clip.py --agent checkpoints/stealth_policy.pt --scan
-$PY scripts/make_clip.py --agent checkpoints/stealth_policy.pt --env 25 --out media/stealth.mp4
+$PY scripts/make_clip.py --agent checkpoints/stealth_policy.pt --env 25 --out results/clip.mp4
 
 # train from scratch (about 3.5 hours): run the stages in this order
 bash scripts/train_all.sh walk

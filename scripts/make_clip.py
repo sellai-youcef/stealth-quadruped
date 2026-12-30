@@ -11,7 +11,7 @@ from stealth_tasks import geometry as g
 from isaaclab_tasks.utils import resolve_task_config
 
 p = argparse.ArgumentParser()
-p.add_argument("--agent", required=True); p.add_argument("--out", default="media/clip.mp4"); p.add_argument("--scan", action="store_true")
+p.add_argument("--agent", required=True); p.add_argument("--out", default="results/clip.mp4"); p.add_argument("--scan", action="store_true")
 p.add_argument("--env", type=int, default=0); p.add_argument("--d", type=float, default=1.0); p.add_argument("--seed", type=int, default=5)
 p.add_argument("--num", type=int, default=128); p.add_argument("--still", action="store_true", help="save a few PNG frames only")
 add_launcher_args(p); a = p.parse_args()
