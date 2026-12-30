@@ -79,4 +79,6 @@ bash scripts/train_all.sh s3
 
 `source/stealth_tasks/geometry.py` holds the cone, line of sight and random layouts. `stealth_mdp.py` holds the task logic. `scripts/test_geometry.py` checks the geometry against slow brute-force versions.
 
-The action term that runs the walking policy is adapted from Isaac Lab (BSD-3-Clause).
+## License
+
+[MIT](LICENSE). The action term that runs the walking policy is adapted from Isaac Lab (BSD-3-Clause, see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
