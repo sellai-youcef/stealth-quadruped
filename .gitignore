@@ -1,0 +1,12 @@
+logs/
+overlay/
+.pretrained_checkpoints/
+__pycache__/
+results/*
+!results/final_*.json
+!results/ck_*.json
+!results/s1_1050.json
+!results/s2_mid.json
+!results/walk_v2*.json
+!results/walk_published_noise.json
+checkpoints/walk_v2.pt
