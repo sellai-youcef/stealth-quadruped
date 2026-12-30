@@ -62,3 +62,9 @@ Final test: 1,024 episodes per level, seed 1001, same layouts for the policy and
 - In 51% of the successful episodes at 1.0, a point 28 cm in front of or behind the centre was visible at some moment. The task only checks the centre.
 - One training run, no repeat with other seeds.
 - `scripts/train_all.sh` repeats the stages with the original settings. Stages `s1` to `s3` were checked for one iteration each and their settings match the original runs. The full script, and the `walk` stage, were not run again from start to end.
+
+## Next version
+
+- **Harder hiding:** smaller boxes, placed farther apart.
+- **Any visible part counts as seen,** not only the centre of the body.
+- **A fairer baseline:** one that walks around the boxes instead of pushing against them.
