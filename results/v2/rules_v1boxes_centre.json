@@ -1,27 +1,5 @@
 [
  {
-  "seen": 0.029296875,
-  "success": 0.931640625,
-  "fallen": 0.0263671875,
-  "out_of_arena": 0.0126953125,
-  "too_slow": 0.0,
-  "agent": "v2",
-  "d": 1.0,
-  "layouts": "69880.797 -39.681 11265.625",
-  "boxes": 0.0,
-  "rule": "centre",
-  "seed": 3003,
-  "episodes": 1024,
-  "unfinished": 0,
-  "sweep_deg_s": 30.000000834826057,
-  "mean_start": 11.0015869140625,
-  "closest_mean": 1.2878437042236328,
-  "closest_median": 0.893098771572113,
-  "duration_success": 23.490144729614258,
-  "dense_leak_in_success": 0.05765198916196823,
-  "cover_seconds_in_success": 10.578190803527832
- },
- {
   "seen": 0.0615234375,
   "success": 0.9189453125,
   "fallen": 0.015625,

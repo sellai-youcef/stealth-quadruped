@@ -117,7 +117,7 @@ class StealthV2EnvCfg(StealthEnvCfg):
         self.observations.policy.body = ObsTerm(func=mdp.whole_body_obs)
         self.observations.policy.hiding = ObsTerm(func=mdp.hiding_obs)
         self.curriculum.difficulty.params = {"max_d": 3.0}
-        self.rewards.sideways = RewTerm(func=mdp.sideways, weight=0.0)      # used by the last training stage only
+        self.rewards.sideways = RewTerm(func=mdp.sideways, weight=0.0)      # off: only used in the comparison run f3
         # Solid boxes have the final small size from the start: their size cannot change during a run. While the curriculum still
         # uses larger ones, the outer part of a box blocks the view and gives the contact penalty, but is not solid.
         self.scene.boxes = boxes_cfg(1.0)
