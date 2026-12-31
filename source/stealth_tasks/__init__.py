@@ -22,3 +22,14 @@ gym.register(
         "default_agent": "rsl_rl",
     },
 )
+
+gym.register(
+    id="Stealth-Go2-V2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.stealth_env_cfg:StealthV2EnvCfg",
+        "rsl_rl_cfg_entry_point": f"{__name__}.agents:StealthV2PPORunnerCfg",
+        "default_agent": "rsl_rl",
+    },
+)

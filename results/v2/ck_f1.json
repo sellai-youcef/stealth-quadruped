@@ -1,0 +1,52 @@
+[
+{
+"iteration": 0,
+"run": "f1",
+"success": 0.017578125
+},
+{
+"iteration": 50,
+"run": "f1",
+"success": 0.12109375
+},
+{
+"iteration": 100,
+"run": "f1",
+"success": 0.244140625
+},
+{
+"iteration": 150,
+"run": "f1",
+"success": 0.359375
+},
+{
+"iteration": 200,
+"run": "f1",
+"success": 0.3984375
+},
+{
+"iteration": 300,
+"run": "f1",
+"success": 0.494140625
+},
+{
+"iteration": 400,
+"run": "f1",
+"success": 0.552734375
+},
+{
+"iteration": 500,
+"run": "f1",
+"success": 0.587890625
+},
+{
+"iteration": 600,
+"run": "f1",
+"success": 0.615234375
+},
+{
+"iteration": 700,
+"run": "f1",
+"success": 0.65625
+}
+]

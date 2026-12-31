@@ -1,6 +1,6 @@
 """Top-down video of one episode in the real simulation, with what the viewer can see drawn on the floor.
 The drawn area is the cone minus the shadows of the boxes: yellow normally, red once the robot is seen.
-  --agent straight | <checkpoint>   --scan: list good episodes instead of filming   --env K: which episode to film"""
+  --task Stealth-Go2 (version 1) | Stealth-Go2-V2   --agent straight | steer | <checkpoint>   --scan: list good episodes instead of filming   --env K: which episode to film"""
 import warp as wp
 wp.config.enable_backward = False
 import argparse, math, os, sys
@@ -8,16 +8,18 @@ import torch
 from isaaclab.app import add_launcher_args, launch_simulation
 import stealth_tasks  # noqa: F401
 from stealth_tasks import geometry as g
+from stealth_tasks.baselines import BASELINES
 from isaaclab_tasks.utils import resolve_task_config
 
 p = argparse.ArgumentParser()
-p.add_argument("--agent", required=True); p.add_argument("--out", default="media/clip.mp4"); p.add_argument("--scan", action="store_true")
+p.add_argument("--task", default="Stealth-Go2"); p.add_argument("--agent", required=True); p.add_argument("--out", default="results/clip.mp4"); p.add_argument("--scan", action="store_true")
 p.add_argument("--env", type=int, default=0); p.add_argument("--d", type=float, default=1.0); p.add_argument("--seed", type=int, default=5)
 p.add_argument("--num", type=int, default=128); p.add_argument("--still", action="store_true", help="save a few PNG frames only")
 add_launcher_args(p); a = p.parse_args()
 W, H, SS = 1280, 960, 2
-cfg, agent_cfg = resolve_task_config("Stealth-Go2", "rsl_rl_cfg_entry_point", overrides=[])
+cfg, agent_cfg = resolve_task_config(a.task, "rsl_rl_cfg_entry_point", overrides=[])
 cfg.scene.num_envs = a.num; cfg.seed = a.seed; cfg.commands.stealth.fixed = True; cfg.commands.stealth.init_difficulty = a.d
+V2 = a.task.endswith("V2")
 if not a.scan:
     from isaaclab.envs.utils.video_recorder_cfg import VideoRecorderCfg
     from isaaclab.visualizers import VisualizerCfg
@@ -33,15 +35,17 @@ def main():
     from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
     from isaaclab_rl.entrypoints.backends.runner_rsl_rl import create_rsl_rl_runner
     cfg.video_recorders = []
-    env = RslRlVecEnvWrapper(gym.make("Stealth-Go2", cfg=cfg), clip_actions=agent_cfg.clip_actions)
+    env = RslRlVecEnvWrapper(gym.make(a.task, cfg=cfg), clip_actions=agent_cfg.clip_actions)
     u = env.unwrapped; dev = u.device; s = u.command_manager.get_term("stealth"); tm = u.termination_manager; K = a.env
-    if a.agent == "straight":
-        def act(obs):
-            pos, yaw = s.pos(), s.yaw(); err = g.wrap(torch.atan2(-pos[:, 1], -pos[:, 0]) - yaw)
-            return torch.stack([torch.cos(err).clamp(0, 1), torch.zeros_like(err), (2 * err).clamp(-1, 1)], -1)
+    if V2:
+        s.d[:] = a.d; s.b[:] = 1.0
+    if a.agent in BASELINES:
+        rule = BASELINES[a.agent](s); act = lambda obs: rule(obs, u.episode_length_buf[0].item())  # noqa: E731
     else:
         runner = create_rsl_rl_runner(env, agent_cfg, inference=True); runner.load(a.agent, map_location=dev)
         act = runner.get_inference_policy(device=dev)
+    # what counts as the robot: its centre (version 1) or all checked points of the body (version 2)
+    pts = s.body if V2 else (lambda: s.pos()[:, None])
 
     frames, trail = [], []
     if not a.scan:
@@ -70,7 +74,12 @@ def main():
             c, h, on = s.centers[K][None], s.halfs[K][None], s.active[K][None]
             t1, t2 = (c - h) / d, (c + h) / d; lo, hi = torch.minimum(t1, t2).amax(-1), torch.maximum(t1, t2).amin(-1)
             r = lo.masked_fill(~((lo <= hi) & (hi > 0) & on), g.VIEW_RANGE).amin(-1).clamp(max=g.VIEW_RANGE)
-            seen = bool(s.seen[K])
+            seen = bool(s.seen[K]); q17 = pts()[K:K + 1]
+            if V2:                                  # red line from the viewer to the body part that was seen
+                vis = g.in_cone(q17, s.gaze[K:K + 1, None])[0] & ~g.blocked_points(q17, c, h, on)[0]
+                hit = q17[0, vis.int().argmax()] if seen and vis.any() else q17[0, 0] * 0 + 1e-3
+                w = 0.05 * torch.nn.functional.normalize(torch.stack([-hit[1], hit[0]]), dim=0)
+                flat("/ray", torch.stack([w, -w, hit - w, hit + w]), torch.tensor([[0, 1, 2], [0, 2, 3]], device=dev), 0.030, (0.55, 0.0, 0.0))
             flat("/cone", torch.cat([ring[:1] * 0, d[:, 0] * r[:, None]]), fan(n), 0.012, (0.85, 0.12, 0.10) if seen else (0.95, 0.78, 0.25))
             flat("/goal", disc(g.REACH_DIST), fan(49), 0.018, (0.35, 0.70, 0.45))
             q = s.pos()[K]; trail.append(q.clone())
@@ -83,7 +92,7 @@ def main():
             flat("/viewer", disc(0.28), fan(49), 0.026, (0.15, 0.15, 0.18))
             viz.set_camera_view((o[0].item() + 6.3, o[1].item() - 1.2, 15.5), (o[0].item() + 6.3, o[1].item(), 0.0))
             im = Image.fromarray(np.asarray(viz.render_rgb_array())).resize((W, H), Image.LANCZOS)
-            lit = bool(g.in_cone(s.pos()[K:K + 1], s.gaze[K:K + 1])); cov = lit and not seen
+            lit = bool(g.in_cone(q17, s.gaze[K:K + 1, None]).any()); cov = lit and not seen
             txt = "SEEN" if seen else "REACHED THE VIEWER" if bool(s.success[K]) else "behind cover" if cov else "unseen"
             ImageDraw.Draw(im).text((28, 22), txt, font=font, fill=(200, 25, 20) if seen else (30, 110, 60) if s.success[K] else (40, 40, 45))
             frames.append(im)
@@ -100,10 +109,10 @@ def main():
             u.scene.update = update; running[0] = True
         live = torch.ones(a.num, dtype=torch.bool, device=dev); hid = torch.zeros(a.num, g.MAX_BOXES, device=dev)
         for t in range(u.max_episode_length):
-            pos = s.pos(); inside = g.in_cone(pos, s.gaze) & live
+            q = pts(); inside = g.in_cone(q, s.gaze[:, None]).any(-1) & live
             for b in range(g.MAX_BOXES):       # which box is hiding the robot right now
                 one = torch.zeros_like(s.active); one[:, b] = s.active[:, b]
-                hid[:, b] += (inside & g.blocked(pos, s.centers, s.halfs, one)) * u.step_dt
+                hid[:, b] += (inside & g.blocked_points(q, s.centers, s.halfs, one).all(-1)) * u.step_dt
             hist = s.start_dist.clone()
             obs, _, dones, _ = env.step(act(obs)); end = live & dones.bool()
             for k in end.nonzero().flatten().tolist():

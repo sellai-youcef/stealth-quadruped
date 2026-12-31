@@ -24,3 +24,10 @@ class StealthPPORunnerCfg(UnitreeGo2FlatPPORunnerCfg):
         self.actor.distribution_cfg.init_std = 0.6
         self.algorithm.entropy_coef = 0.0005
         self.algorithm.gamma = 0.998      # 5 Hz control: 0.998 looks about 100 s ahead, long enough to value waiting behind a box
+
+
+@configclass
+class StealthV2PPORunnerCfg(StealthPPORunnerCfg):
+    def __post_init__(self):
+        super().__post_init__()
+        self.experiment_name = "stealth_go2_v2"

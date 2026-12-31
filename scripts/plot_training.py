@@ -4,8 +4,8 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator as EA
 INK, MUTE, GRID, BLUE = "#191919", "#666666", "#e6e6e6", "#257de0"
-ck = sorted((r for f in "abc" for r in json.load(open(f"results/ck_{f}.json"))), key=lambda r: r["iteration"])
-base = {n: next(r["success"] for r in json.load(open(f"results/final_{n}.json")) if r["d"] == 1.0) for n in ("straight", "random")}
+ck = sorted((r for f in "abc" for r in json.load(open(f"results/v1/ck_{f}.json"))), key=lambda r: r["iteration"])
+base = {n: next(r["success"] for r in json.load(open(f"results/v1/final_{n}.json")) if r["d"] == 1.0) for n in ("straight", "random")}
 runs = [("s1", 0, 1050), ("s2", 1050, 1450), ("s3", 1450, 2450)]; dx, dy = [], []
 for n, a, b in runs:
     e = EA(glob.glob(f"logs/rsl_rl/stealth_go2/*_{n}")[0], size_guidance={"scalars": 0}); e.Reload()
@@ -30,4 +30,4 @@ for ax in (a1, a2):
     ax.tick_params(length=0)
     for n, a, b in runs[1:]: ax.axvline(a, color="#bbbbbb", lw=1, zorder=1)
 for n, a, b in runs: a2.text(a + (150 if a == 0 else 15), 0.08, "run " + n, color=MUTE, fontsize=10)
-fig.tight_layout(h_pad=2); fig.savefig("media/success_vs_iteration.png", dpi=130)
+fig.tight_layout(h_pad=2); fig.savefig("results/v1/success_vs_iteration.png", dpi=130)
