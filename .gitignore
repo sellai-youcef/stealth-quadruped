@@ -8,3 +8,5 @@ results/*
 results/**/*.pt
 checkpoints/walk_v2.pt
 imgui.ini
+# private learning notes
+LEARNING.md
